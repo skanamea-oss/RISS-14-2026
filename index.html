@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi San Valentín</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: url('fondo.png'); 
+            background-size: cover;
+            background-position: center;
+            font-family: 'Press Start 2P', cursive;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* --- CLASES GENERALES --- */
+        .pantalla {
+            display: none; 
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow-y: auto; /* Permitir scroll si el contenido es largo */
+        }
+
+        #pantalla-inicio { display: flex; overflow: hidden; }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+            pointer-events: none; /* Para poder dar scroll */
+        }
+
+        .contenido-real {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            min-height: 100vh; /* Asegurar que cubra la pantalla para el scroll */
+        }
+
+        h1 { font-size: 2rem; text-shadow: 3px 3px 0 #000; margin-bottom: 20px; line-height: 1.5; }
+        p { font-size: 0.8rem; margin-bottom: 30px; letter-spacing: 2px; text-shadow: 2px 2px 0 #000; }
+
+        .boton-rosa {
+            background-color: #ff6b81; color: white; padding: 15px 25px;
+            border: 4px solid white; border-radius: 10px; font-size: 1.2rem;
+            box-shadow: 4px 4px 0px #000; cursor: pointer; transition: transform 0.1s;
+            font-family: 'Press Start 2P', cursive;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .boton-rosa:hover { transform: scale(1.1); background-color: #ff4757; }
+
+        /* --- MENÚ CARPETAS --- */
+        .folder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 20px; }
+        .folder-item { cursor: pointer; transition: transform 0.2s; }
+        .folder-item:hover { transform: scale(1.1); }
+        .folder-icon { font-size: 3.5rem; text-shadow: 4px 4px 0 #000; margin-bottom: 10px; }
+        .folder-name { font-size: 0.7rem; text-shadow: 2px 2px 0 #000; display: block; }
+
+        /* --- FLECHA VOLVER (SUPER MEJORADA PARA CELULAR) --- */
+        .btn-volver-flecha {
+            position: fixed; top: 40px; left: 50px; font-size: 3.5rem; color: #ff6b81;
+            text-shadow: 4px 4px 0 #000; cursor: pointer; text-decoration: none;
+            transition: transform 0.2s; z-index: 9999;
+            background: rgba(0,0,0,0.3); border-radius: 50%; width: 80px; height: 80px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-volver-flecha:hover { transform: scale(1.2); }
+
+        /* --- ESTILOS SORPRESA 1 (GALERÍA) --- */
+        .gallery-container {
+            background: rgba(0, 0, 0, 0.6); padding: 30px; border-radius: 20px;
+            border: 4px solid rgba(255, 255, 255, 0.3); box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            max-width: 800px; width: 90%;
+        }
+        .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .photo-item { border: 4px solid #4a69bd; background-color: #000; padding: 5px; box-shadow: 3px 3px 0 #000; }
+        .photo-header { background-color: #4a69bd; height: 15px; margin-bottom: 5px; }
+        .photo-item img { width: 100%; height: 120px; object-fit: cover; display: block; }
+
+        /* --- ESTILOS SORPRESA 2 (MÚSICA) --- */
+        .music-container {
+            display: flex; align-items: center; justify-content: center; gap: 40px;
+            background: rgba(0, 0, 0, 0.6); padding: 40px; border-radius: 20px;
+            border: 4px solid rgba(255, 255, 255, 0.3); max-width: 800px; width: 95%; flex-wrap: wrap; 
+        }
+        .vinyl-record {
+            width: 250px; height: 250px; background: black; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            animation: spin 5s linear infinite; border: 5px solid #333; position: relative; flex-shrink: 0;
+        }
+        .vinyl-record::before { content: ''; position: absolute; width: 230px; height: 230px; border-radius: 50%; border: 2px dashed #444; }
+        .vinyl-cover { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 5px solid #ff6b81; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .spotify-link-img {
+            width: 100%; max-width: 300px; border-radius: 20px; border: 4px solid white;
+            box-shadow: 4px 4px 0 #000; transition: transform 0.2s; cursor: pointer;
+        }
+        .spotify-link-img:hover { transform: scale(1.05) rotate(2deg); }
+
+        /* --- ESTILOS SORPRESA 3 (CARTA) --- */
+        .letter-container {
+            background: rgba(0, 0, 0, 0.7); padding: 30px; border-radius: 20px;
+            border: 4px solid rgba(255, 255, 255, 0.3); box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto; text-align: left;
+        }
+        .letter-container::-webkit-scrollbar { width: 10px; }
+        .letter-container::-webkit-scrollbar-track { background: #333; border-radius: 5px; }
+        .letter-container::-webkit-scrollbar-thumb { background: #ff6b81; border-radius: 5px; border: 2px solid #fff; }
+        .letter-title { font-size: 1.3rem; margin-bottom: 20px; text-shadow: 3px 3px 0 #000; color: #fff; text-align: center; }
+        .letter-image { width: 100%; max-width: 400px; height: auto; border: 4px solid #ff6b81; margin-bottom: 30px; display: block; margin-left: auto; margin-right: auto; box-shadow: 4px 4px 0 #000; }
+        .letter-text p { font-size: 0.65rem; line-height: 2; margin-bottom: 25px; color: #eee; text-shadow: 1px 1px 0 #000; letter-spacing: 1px; }
+
+        /* --- ESTILOS SORPRESA 4 (SNOOPY GIF) --- */
+        .snoopy-container { text-align: center; }
+        .snoopy-gif { width: 250px; height: auto; border-radius: 15px; border: 4px solid white; box-shadow: 4px 4px 0 #000; margin-bottom: 30px; }
+
+        /* --- ESTILOS TEXTO ANIMADO --- */
+        #frases-container { min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .frase-animada { font-size: 1.1rem; color: #fff; margin: 10px 0; opacity: 0; transition: opacity 1.5s ease-in-out; text-shadow: 3px 3px 0 #ff6b81; }
+        .frase-visible { opacity: 1; }
+
+        /* --- ESTILOS FOTOS FINALES --- */
+        #final-photos-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 90%;
+            max-width: 500px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .final-photo {
+            width: 100%;
+            border-radius: 15px;
+            border: 4px solid white;
+            box-shadow: 4px 4px 0 #000;
+            opacity: 0; /* Ocultas al principio */
+            transform: translateY(30px); /* Un poco más abajo */
+            transition: all 0.8s ease-out;
+        }
+        .final-photo.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- ANIMACIONES --- */
+        .heart { position: absolute; top: -10%; color: #ff6b81; font-size: 20px; z-index: 5; animation: fall linear forwards; opacity: 0.8; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        .heart-burst { position: absolute; bottom: -10%; font-size: 30px; color: #ff4757; z-index: 100; animation: flyUp 2s linear forwards; }
+        @keyframes flyUp { to { transform: translateY(-110vh) scale(1.5) rotate(720deg); } }
+        @keyframes latido { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        /* --- AJUSTES CELULAR --- */
+        @media (max-width: 768px) {
+            .btn-volver-flecha { font-size: 5rem; width: 80px; height: 80px; top: 15px; left: 15px; background: none; }
+            .photo-grid { grid-template-columns: repeat(2, 1fr); }
+            .vinyl-record { width: 150px; height: 150px; }
+            .vinyl-record::before { width: 130px; height: 130px; }
+            .vinyl-cover { width: 70px; height: 70px; }
+            .folder-grid { gap: 15px; }
+            .folder-icon { font-size: 2.5rem; }
+            .letter-text p { font-size: 0.55rem; line-height: 1.8; }
+            .frase-animada { font-size: 0.8rem; margin: 8px 0; }
+            /* Ajuste para la pantalla final en celular */
+            #pantalla-agradecimiento .contenido-real { justify-content: flex-start; padding-top: 60px; }
+        }
+    </style>
+</head>
+<body onclick="iniciarMusica()">
+
+    <audio id="musica" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="overlay"></div>
+
+    <div id="pantalla-inicio" class="pantalla">
+        <div class="contenido-real">
+            <h1>PARA MI<br>SAN VALENTÍN,<br>SIEMPRE <span style="color:#ff6b81">♥</span></h1>
+            <p>ÁBRELO CON CARIÑO. ES PARA TI.</p>
+            <button class="boton-rosa" onclick="cambiarPantalla('pantalla-menu')">
+                ♥ JUGAR JUNTOS ♥
+            </button>
+        </div>
+    </div>
+
+    <div id="pantalla-menu" class="pantalla">
+        <div class="contenido-real">
+            <h1>Archivos Sorpresa</h1>
+            <div class="folder-grid">
+                <div class="folder-item" onclick="cambiarPantalla('pantalla-sorpresa1')">
+                    <div class="folder-icon">📁</div><span class="folder-name">Sorpresa 1</span>
+                </div>
+                <div class="folder-item" onclick="cambiarPantalla('pantalla-sorpresa2')">
+                    <div class="folder-icon">📁</div><span class="folder-name">Sorpresa 2</span>
+                </div>
+                <div class="folder-item" onclick="cambiarPantalla('pantalla-sorpresa3')">
+                    <div class="folder-icon">📁</div><span class="folder-name">Sorpresa 3</span>
+                </div>
+                <div class="folder-item" onclick="cambiarPantalla('pantalla-sorpresa4')">
+                    <div class="folder-icon">📁</div><span class="folder-name">Sorpresa 4</span>
+                </div>
+            </div>
+            <p style="font-size:0.6rem; margin-top:20px;">El amor se descubre clic a clic</p>
+        </div>
+    </div>
+
+    <div id="pantalla-sorpresa1" class="pantalla">
+        <div class="contenido-real">
+            <a class="btn-volver-flecha" onclick="cambiarPantalla('pantalla-menu')">←</a>
+            <div class="gallery-container">
+                <h1 style="font-size:1.5rem; margin-bottom:10px;">NUESTRA MEMORIA FOTOGRÁFICA</h1>
+                <p style="font-size:0.7rem; color:#ddd;">Estas todavía me hacen sonreír.</p>
+                <div class="photo-grid">
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto1.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto2.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto3.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto4.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto5.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto1.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto2.png"></div>
+                    <div class="photo-item"><div class="photo-header"></div><img src="foto3.png"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-sorpresa2" class="pantalla">
+        <div class="contenido-real">
+            <a class="btn-volver-flecha" onclick="cambiarPantalla('pantalla-menu')">←</a>
+            <h1 style="font-size:1.5rem; margin-bottom:5px;">UNA PLAYLIST PARA TI</h1>
+            <p style="font-size:0.7rem; color:#ddd; margin-bottom:40px;">Esta melodía lleva un pedacito de mi corazón.</p>
+            <div class="music-container">
+                <div class="vinyl-record"><img src="foto1.png" class="vinyl-cover"></div>
+                <div class="spotify-wrapper" style="text-align: center;">
+                    <a href="https://open.spotify.com/playlist/0Wb4mv335EmalxAb8jSMSI?si=4c671d2ee1094bc3&pt=3a2c000811f2156e621b769a37569ec6" target="_blank">
+                        <img src="snoopy.png" class="spotify-link-img">
+                    </a>
+                    <p style="font-size: 0.6rem; margin-top: 15px; color: #ff6b81;">CLICK EN SNOOPY PARA ESCUCHAR ♫</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-sorpresa3" class="pantalla">
+        <div class="contenido-real">
+            <a class="btn-volver-flecha" onclick="cambiarPantalla('pantalla-menu')">←</a>
+            <div class="letter-container">
+                <h1 class="letter-title">UNA CARTA DESDE MI CORAZÓN</h1>
+                <p style="text-align: center; font-size: 0.6rem; color: #ff6b81;">(Lee mientras escuchas nuestra música)</p>
+                <img src="amor_anime.png" class="letter-image">
+                <div class="letter-text">
+                    <p>Mi amor hermoso 💘,</p>
+                    <p>Hoy estamos celebrando nuestro segundo San Valentín juntos… ¡el segundo! Y no sabes lo emocionado que estoy. Te lo juro, me siento igualito que la primera vez, con esas maripositas en el estómago, con esa sonrisa tonta que no se me quita cuando pienso en ti. Es increíble cómo pasa el tiempo, pero lo más increíble es que cada día que pasa me enamoro más y más de ti, como si el corazón no tuviera límite cuando se trata de amarte.</p>
+                    <p>Soy el hombre más feliz y afortunado del mundo por poder pasar todos los San Valentines a tu lado. Y cuando digo todos, es TODOS los que me quedan en la vida, porque no me imagino celebrando este día sin ti. Eres esa persona que llegó a mi vida sin avisar y terminó convirtiéndose en todo. En mi paz, en mi locura, en mi risa, en mi deseo, en mi tranquilidad y en mi felicidad.</p>
+                    <p>Eres una mujer tan hermosa y sexy que me encantas en todas tus formas de ser. Me encantas cuando estás arreglada y toda preciosa, pero también cuando estás despeinada, en pijama, con esa carita natural que me vuelve loco. Tu voz… Dios mío, tu voz me hipnotiza. Podría escucharte hablar horas y horas, aunque estés contando cualquier cosa, porque solo el sonido de ti ya me calma, me enamora y me hace sentir en casa.</p>
+                    <p>Y tus ojos… esos ojos que me miran y me desarman. A veces siento que cuando me miras, el mundo se queda en pausa. Tienen algo que no sé explicar, pero que me atrapa, que me envuelve, que me hace sentir en casa. Y tu boca… esa boca tan sexy que quiero besar 24/7, sin descanso, sin horario, sin reglas. Besarte es una de mis cosas favoritas en el universo, porque en cada beso siento tu amor, tu entrega, tu pasión y tu cariño.</p>
+                    <p>Pero ¿sabes qué es lo mejor de todo? Lo mejor de todo eres tú completa. Tus celos que a veces me dan risa y otras veces me hacen sentir importante. Tus caprichos que me parecen adorables. Tus juegos, tus bromas, tu sentido del humor que me hace reír incluso en mis días más pesados. Me encanta cómo puedes pasar de ser tierna a ser intensa, de ser dulce a ser coqueta, y todo en cuestión de segundos. Esa mezcla tuya es única, es mágica, es perfecta para mí.</p>
+                    <p>Tu cariño… tu forma de abrazarme, de cuidarme, de preocuparte por mí. La manera en la que me haces sentir amado todos los días. Tu amor es tan real, tan sincero, tan fuerte, que me llena el alma. Eres una mujer amorosa, entregada, apasionada, y todo eso te hace la mujer más hermosa y preciosa del mundo. No hay nadie como tú, y yo estoy mega enamorado de ti, pero así, hasta el fondo.</p>
+                    <p>Eres la luz de mis ojos y de mi vida. Cuando estoy contigo todo es mejor, todo tiene más color, más sentido. Contigo aprendí que amar no es solo decir “te amo”, es demostrarlo en cada detalle, en cada mensaje, en cada abrazo, en cada mirada cómplice. Y tú me enseñaste a amar bonito, a amar con intensidad, sin miedo.</p>
+                    <p>Gracias por elegirme todos los días. Gracias por aguantarme, por apoyarme, por reírte conmigo y a veces de mí. Gracias por ser mi compañera, mi cómplice, mi mejor amiga y el amor de mi vida. No sabes cuánto valoro lo que tenemos. No sabes lo feliz que me hace saber que este es nuestro segundo San Valentín… y que vamos por muchísimos más.</p>
+                    <p>Prometo seguir enamorándote, seguir cuidándote, seguir deseándote, seguir apoyándote en todo lo que sueñes. Quiero un futuro contigo, lleno de aventuras, risas, viajes, metas cumplidas y momentos inolvidables. Quiero que sigamos creciendo juntos, aprendiendo juntos, amándonos cada día más fuerte.</p>
+                    <p>Te amo demasiado, mi Riss hermosa. Eres mi persona favorita en todo el mundo. Feliz segundo San Valentín, mi amor. Que este sea solo otro capítulo más de nuestra historia infinita 💕</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-sorpresa4" class="pantalla">
+        <div class="contenido-real">
+            <a class="btn-volver-flecha" onclick="cambiarPantalla('pantalla-menu')">←</a>
+            <h1 style="font-size:1.5rem; margin-bottom:20px;">UNA ÚLTIMA SORPRESA</h1>
+            <div class="snoopy-container">
+                <img src="snoopy_gif.gif" alt="Snoopy con amor" class="snoopy-gif">
+                <br>
+                <button class="boton-rosa" onclick="irAFrases()">
+                    CLIC AQUÍ PARA CONTINUAR ❤️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-frases" class="pantalla">
+        <div class="contenido-real">
+            <h1 style="color: #ff6b81; font-size: 1.5rem; text-shadow: 3px 3px 0 #fff;">FELIZ SAN VALENTÍN<br>MI AMOR HERMOSA</h1>
+            <div id="frases-container"></div>
+            <button id="btn-next" class="boton-rosa" style="display:none; margin-top:20px;" onclick="mostrarFotosFinales()">
+                ♥ CLIC PARA TERMINAR ♥
+            </button>
+        </div>
+    </div>
+
+    <div id="pantalla-agradecimiento" class="pantalla">
+        <div class="contenido-real" style="justify-content: flex-start; padding-top: 40px;">
+            <h1 style="font-size: 2rem; margin-bottom: 10px; line-height: 1.2;">Gracias por ser<br>mi niña hermosa</h1>
+            <p style="font-size: 1.2rem; color: #ff6b81; text-shadow: 2px 2px 0 #000; margin-bottom: 20px;">
+                TE AMO MUCHO
+            </p>
+            <div style="font-size: 4rem; animation: latido 1s infinite; margin-bottom: 20px;">💘</div>
+            
+            <p style="font-size: 0.8rem; margin-bottom: 30px; letter-spacing: 1px; max-width: 80%; text-shadow: 1px 1px 0 #000;">
+                nuestros recuerdos son lo más preciado que tengo en esta vida
+            </p>
+
+            <div id="final-photos-container"></div>
+            
+            <button class="boton-rosa" style="margin-top: 20px; margin-bottom: 50px; font-size: 0.8rem;" onclick="cambiarPantalla('pantalla-inicio')">
+                Volver al Inicio ↺
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ----- LISTA DE TUS FOTOS DE RECUERDOS -----
+        const fotosFinales = [
+            "recuerdo1.png",
+            "recuerdo2.png",
+            "recuerdo3.png",
+            "recuerdo4.png",
+            "recuerdo5.png"
+        ];
+        // -------------------------------------------
+
+        function cambiarPantalla(idPantallaDestino) {
+            document.querySelectorAll('.pantalla').forEach(p => p.style.display = 'none');
+            document.getElementById(idPantallaDestino).style.display = 'flex';
+            if(idPantallaDestino.includes('sorpresa')) {
+                lanzarExplosion();
+            }
+        }
+
+        function lanzarExplosion() {
+            const intervalo = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-burst');
+                heart.innerHTML = '💖';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                heart.style.animationDuration = (Math.random() * 1 + 1) + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 2000);
+            }, 50);
+            setTimeout(() => { clearInterval(intervalo); }, 2000);
+        }
+
+        function irAFrases() {
+            cambiarPantalla('pantalla-frases');
+            const frases = [
+                "Que lindos son tus ojos", "Tu cuerpo es muy sexy", "Tienes una carita angelical",
+                "Tu mirada me mata", "Eres el amor de mi vida", "La mujer de mis sueños",
+                "Te amo mucho", "Mi niña hermosa"
+            ];
+            const container = document.getElementById('frases-container');
+            const btnNext = document.getElementById('btn-next');
+            container.innerHTML = ''; 
+            btnNext.style.display = 'none';
+            let delay = 1000;
+            frases.forEach((texto, index) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.innerText = texto; p.className = 'frase-animada'; container.appendChild(p);
+                    setTimeout(() => { p.classList.add('frase-visible'); }, 100);
+                }, delay);
+                delay += 2000; 
+            });
+            setTimeout(() => { btnNext.style.display = 'inline-block'; }, delay + 1000);
+        }
+
+        // --- NUEVA FUNCIÓN PARA MOSTRAR LAS FOTOS FINALES ---
+        function mostrarFotosFinales() {
+            cambiarPantalla('pantalla-agradecimiento');
+            const container = document.getElementById('final-photos-container');
+            container.innerHTML = ''; // Limpiar
+
+            let delay = 1000;
+            fotosFinales.forEach((fotoSrc, index) => {
+                setTimeout(() => {
+                    const img = document.createElement('img');
+                    img.src = fotoSrc;
+                    img.className = 'final-photo';
+                    container.appendChild(img);
+                    
+                    setTimeout(() => {
+                        img.classList.add('visible');
+                        // Hacer scroll suave hacia la nueva foto
+                        img.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                }, delay);
+                delay += 2500; // Tiempo entre cada foto
+            });
+        }
+
+        function iniciarMusica() {
+            var audio = document.getElementById("musica");
+            if(audio.paused) { audio.play().catch(e => console.log("Audio esperando interacción")); }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '♥';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 300);
+    </script>
+</body>
+</html>
